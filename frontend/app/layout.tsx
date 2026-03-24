@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { NakamaProvider } from '@/lib/NakamaContext'
 
 export const metadata: Metadata = {
   title: 'Lila - Tic Tac Toe',
@@ -13,7 +14,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <NakamaProvider>
+          {children}
+        </NakamaProvider>
+      </body>
     </html>
   )
 }
