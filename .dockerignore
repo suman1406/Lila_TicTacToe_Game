@@ -1,0 +1,22 @@
+.git
+.gitignore
+.next
+out
+build
+dist
+venv
+node_modules
+frontend/node_modules
+frontend/.next
+frontend/out
+backend/node_modules
+backend/build
+backend/data
+backend/compile_errors.txt
+backend/errors.txt
+backend/rollup_errors.txt
+backend/vendor
+backend/api
+backend/model
+Lila Backend Assignment A .pdf
+assignment.txt

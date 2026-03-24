@@ -46,7 +46,6 @@ backend/daily_rewards.go
 backend/daily_rewards.lua
 backend/daily_rewards.ts
 backend/docker-compose.yml
-backend/Dockerfile
 backend/LICENSE
 backend/README.md
 backend/go.mod

@@ -1,0 +1,37 @@
+databases:
+  - name: lila-nakama-db
+    plan: free
+    region: oregon
+    databaseName: nakama
+    user: nakama
+
+services:
+  - type: web
+    name: lila-nakama
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthcheck
+    envVars:
+      - key: DATABASE_ADDRESS
+        fromDatabase:
+          name: lila-nakama-db
+          property: connectionString
+      - key: NAKAMA_NAME
+        value: nakama1
+      - key: NAKAMA_SERVER_KEY
+        generateValue: true
+      - key: NAKAMA_RUNTIME_HTTP_KEY
+        generateValue: true
+      - key: NAKAMA_SESSION_ENCRYPTION_KEY
+        generateValue: true
+      - key: NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY
+        generateValue: true
+      - key: NAKAMA_CONSOLE_USERNAME
+        value: lila-admin
+      - key: NAKAMA_CONSOLE_PASSWORD
+        generateValue: true
+      - key: NAKAMA_CONSOLE_SIGNING_KEY
+        generateValue: true

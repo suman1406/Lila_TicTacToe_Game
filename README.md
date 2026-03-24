@@ -93,18 +93,60 @@ The suite verifies:
 - timed-mode timeout forfeits,
 - persistent stats and leaderboard metadata.
 
-## Deployment Notes
+## Free Deployment
 
-### Frontend
-- Deploy `frontend` to Vercel or any Next.js-capable host.
-- Set:
-  - `NEXT_PUBLIC_NAKAMA_HOST`
-  - `NEXT_PUBLIC_NAKAMA_PORT`
-  - `NEXT_PUBLIC_NAKAMA_USE_SSL`
+The free deployment path prepared in this repo is:
+- Frontend: Vercel Hobby
+- Backend: Render Free Web Service
+- Database: Render Free Postgres
 
-### Backend
-- Build the Nakama runtime from `backend`.
-- Mount `backend/build/index.js` and `backend/local.yml` into Nakama.
-- Point Nakama at a PostgreSQL instance.
+This is suitable for the assignment demo. It is not a durable production setup because Render's free web service spins down when idle and free Postgres expires after 30 days.
 
-The root [docker-compose.yml](/d:/Projects_External/Lila/docker-compose.yml) shows the local reference setup.
+### Backend on Render
+
+Files added for deployment:
+- [render.yaml](/d:/Projects_External/Lila/render.yaml)
+- [backend/Dockerfile](/d:/Projects_External/Lila/backend/Dockerfile)
+- [backend/entrypoint.sh](/d:/Projects_External/Lila/backend/entrypoint.sh)
+
+What the backend deployment does:
+- builds the TypeScript Nakama runtime inside Docker,
+- runs Nakama on Render's assigned `PORT`,
+- uses `/healthcheck` for service health,
+- provisions generated secrets for the server key, session keys, and console password,
+- provisions a generated console signing key and a non-default console username,
+- connects Nakama to a Render Postgres instance via the Blueprint.
+
+Deploy steps:
+1. Push this repository to GitHub or GitLab.
+2. In Render, create a new Blueprint and point it at the repository.
+3. Render will create:
+   - a free Postgres database named `lila-nakama-db`,
+   - a free Docker web service named `lila-nakama`.
+4. After the first deploy, open the service settings and copy:
+   - the public service hostname,
+   - the generated value for `NAKAMA_SERVER_KEY`.
+
+### Frontend on Vercel
+
+Deploy `frontend` as a separate Vercel project with the root directory set to `frontend`.
+
+Use [frontend/.env.example](/d:/Projects_External/Lila/frontend/.env.example) as the template, then set:
+- `NEXT_PUBLIC_NAKAMA_HOST`: your Render service hostname, without `https://`
+- `NEXT_PUBLIC_NAKAMA_PORT`: `443`
+- `NEXT_PUBLIC_NAKAMA_USE_SSL`: `true`
+- `NEXT_PUBLIC_NAKAMA_SERVER_KEY`: the `NAKAMA_SERVER_KEY` value from Render
+
+Example production values:
+```bash
+NEXT_PUBLIC_NAKAMA_HOST=lila-nakama.onrender.com
+NEXT_PUBLIC_NAKAMA_PORT=443
+NEXT_PUBLIC_NAKAMA_USE_SSL=true
+NEXT_PUBLIC_NAKAMA_SERVER_KEY=<copy-from-render>
+```
+
+### Notes
+
+- The frontend now reads `NEXT_PUBLIC_NAKAMA_SERVER_KEY`, so production auth no longer depends on the local default.
+- Render only exposes one public HTTP port on the free web service. Nakama HTTP and WebSocket traffic both run through that port.
+- The root [docker-compose.yml](/d:/Projects_External/Lila/docker-compose.yml) remains the local reference setup.

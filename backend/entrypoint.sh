@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+DATABASE_ADDRESS="${DATABASE_ADDRESS:?DATABASE_ADDRESS is required}"
+PORT="${PORT:-7350}"
+NAKAMA_NAME="${NAKAMA_NAME:-nakama1}"
+NAKAMA_SERVER_KEY="${NAKAMA_SERVER_KEY:?NAKAMA_SERVER_KEY is required}"
+NAKAMA_RUNTIME_HTTP_KEY="${NAKAMA_RUNTIME_HTTP_KEY:-$NAKAMA_SERVER_KEY}"
+NAKAMA_SESSION_ENCRYPTION_KEY="${NAKAMA_SESSION_ENCRYPTION_KEY:?NAKAMA_SESSION_ENCRYPTION_KEY is required}"
+NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY="${NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY:?NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY is required}"
+NAKAMA_CONSOLE_USERNAME="${NAKAMA_CONSOLE_USERNAME:-lila-admin}"
+NAKAMA_CONSOLE_PASSWORD="${NAKAMA_CONSOLE_PASSWORD:?NAKAMA_CONSOLE_PASSWORD is required}"
+NAKAMA_CONSOLE_SIGNING_KEY="${NAKAMA_CONSOLE_SIGNING_KEY:?NAKAMA_CONSOLE_SIGNING_KEY is required}"
+
+/nakama/nakama migrate up --database.address "$DATABASE_ADDRESS"
+
+exec /nakama/nakama \
+  --name "$NAKAMA_NAME" \
+  --config /nakama/data/local.yml \
+  --database.address "$DATABASE_ADDRESS" \
+  --logger.level INFO \
+  --session.token_expiry_sec 7200 \
+  --session.encryption_key "$NAKAMA_SESSION_ENCRYPTION_KEY" \
+  --session.refresh_encryption_key "$NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY" \
+  --socket.server_key "$NAKAMA_SERVER_KEY" \
+  --runtime.http_key "$NAKAMA_RUNTIME_HTTP_KEY" \
+  --console.username "$NAKAMA_CONSOLE_USERNAME" \
+  --console.password "$NAKAMA_CONSOLE_PASSWORD" \
+  --console.signing_key "$NAKAMA_CONSOLE_SIGNING_KEY" \
+  --socket.port "$PORT"

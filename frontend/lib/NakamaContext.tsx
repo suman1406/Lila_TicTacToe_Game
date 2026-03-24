@@ -4,7 +4,8 @@ import { Client, Session, Socket } from '@heroiclabs/nakama-js';
 
 // Nakama Client instance
 const useSSL = process.env.NEXT_PUBLIC_NAKAMA_USE_SSL === 'true';
-export const nakamaClient = new Client("defaultkey", process.env.NEXT_PUBLIC_NAKAMA_HOST || "127.0.0.1", process.env.NEXT_PUBLIC_NAKAMA_PORT || "7350", useSSL);
+const serverKey = process.env.NEXT_PUBLIC_NAKAMA_SERVER_KEY || "defaultkey";
+export const nakamaClient = new Client(serverKey, process.env.NEXT_PUBLIC_NAKAMA_HOST || "127.0.0.1", process.env.NEXT_PUBLIC_NAKAMA_PORT || "7350", useSSL);
 
 export interface NakamaContextType {
     client: Client;
