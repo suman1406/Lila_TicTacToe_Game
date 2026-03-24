@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { NakamaProvider } from '@/lib/NakamaContext'
+import { NakamaProvider } from '../lib/NakamaContext'
 
 export const metadata: Metadata = {
   title: 'Lila - Tic Tac Toe',

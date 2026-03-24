@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { useNakama } from '@/lib/NakamaContext';
+import { useNakama } from '../lib/NakamaContext';
 import { useRouter } from 'next/navigation';
 
 export default function Home() {
@@ -28,7 +28,7 @@ export default function Home() {
   const findMatch = async () => {
     if (!socket) return;
     setIsFindingMatch(true);
-    await socket.addMatchmaker(2, 2, "*", {}, { "game": "tic-tac-toe" });
+    await socket.addMatchmaker("*", 2, 2, { "game": "tic-tac-toe" });
   };
 
   if (!isReady) return <div className="container"><div className="spinner"></div></div>;

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { useNakama } from '@/lib/NakamaContext';
+import { useNakama } from '../../../lib/NakamaContext';
 import { useParams, useRouter } from 'next/navigation';
 import { MatchData } from '@heroiclabs/nakama-js';
 
