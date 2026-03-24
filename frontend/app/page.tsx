@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useNakama } from "../lib/NakamaContext";
+import { Shield, Zap, Trophy, Users, Swords } from "lucide-react";
 
 type GameMode = "classic" | "timed";
 
@@ -188,20 +189,64 @@ export default function Home() {
 
   if (!session) {
     return (
-      <main className="container login-container">
-        <div className="modal">
-          <h2>Who are you?</h2>
-          <form onSubmit={handleLogin}>
-            <input
-              type="text"
-              placeholder="Nickname"
-              value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              className="input-field"
-              required
-            />
-            <button type="submit" className="btn primary">Continue</button>
-          </form>
+      <main className="container">
+        <div className="landing-hero">
+          <div className="intro-section">
+            <div className="eyebrow floating">Multiplayer Experience</div>
+            <h1>Lila Tic Tac Toe</h1>
+            <p>
+              Experience a server-authoritative, real-time multiplayer classic. 
+              Built with Nakama and Next.js for high-performance, cheat-proof gameplay.
+            </p>
+            
+            <div className="feature-list">
+              <div className="feature-item">
+                <Shield size={20} />
+                <span>Server-authoritative match logic</span>
+              </div>
+              <div className="feature-item">
+                <Zap size={20} />
+                <span>Real-time state synchronization</span>
+              </div>
+              <div className="feature-item">
+                <Trophy size={20} />
+                <span>Global rankings & persistent stats</span>
+              </div>
+              <div className="feature-item">
+                <Users size={20} />
+                <span>Instant matchmaking & private rooms</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-modal">
+            <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+              <Swords size={48} color="var(--primary)" style={{ marginBottom: "1rem" }} />
+              <h2 style={{ margin: 0 }}>Join the Arena</h2>
+              <p className="muted-copy">Enter a nickname to start playing</p>
+            </div>
+            
+            <form onSubmit={handleLogin}>
+              <div style={{ position: "relative" }}>
+                <input
+                  type="text"
+                  placeholder="Your nickname"
+                  value={nickname}
+                  onChange={(event) => setNickname(event.target.value)}
+                  className="input-field"
+                  required
+                  autoFocus
+                />
+              </div>
+              <button type="submit" className="btn primary" style={{ width: "100%", marginTop: "1rem", height: "3.5rem" }}>
+                Enter Game
+              </button>
+            </form>
+            
+            <p className="muted-copy" style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.85rem" }}>
+              By continuing, you agree to our fair play rules.
+            </p>
+          </div>
         </div>
       </main>
     );
