@@ -258,12 +258,15 @@ export function updatePlayerStatsAndLeaderboards(
       nkruntime.OverrideOperator.SET
     );
 
+    // Use gamesPlayed as subscore so that every result (win, loss, draw)
+    // produces a unique score+subscore pair, forcing Nakama to always
+    // update the leaderboard metadata even when wins hasn't changed.
     nk.leaderboardRecordWrite(
       RANKINGS_LEADERBOARD_ID,
       update.player.userId,
       update.player.username,
       stats.wins,
-      stats.bestWinStreak,
+      stats.gamesPlayed,
       metadata,
       nkruntime.OverrideOperator.SET
     );
