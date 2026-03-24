@@ -7,6 +7,7 @@ const useSSL = process.env.NEXT_PUBLIC_NAKAMA_USE_SSL === 'true';
 export const nakamaClient = new Client("defaultkey", process.env.NEXT_PUBLIC_NAKAMA_HOST || "127.0.0.1", process.env.NEXT_PUBLIC_NAKAMA_PORT || "7350", useSSL);
 
 export interface NakamaContextType {
+    client: Client;
     session: Session | null;
     socket: Socket | null;
     login: (nickname: string) => Promise<void>;
@@ -46,14 +47,77 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
         return () => { isMounted = false; };
     }, []);
 
-    const login = async (nickname: string) => {
-        try {
-            let deviceId = localStorage.getItem("deviceId");
-            if (!deviceId) {
-                deviceId = crypto.randomUUID();
-                localStorage.setItem("deviceId", deviceId);
+    const getDeviceId = (forceRefresh = false) => {
+        const cached = !forceRefresh ? localStorage.getItem("deviceId") : null;
+        if (cached && cached.trim().length >= 8) {
+            return cached;
+        }
+
+        const nextDeviceId = crypto.randomUUID();
+        localStorage.setItem("deviceId", nextDeviceId);
+        return nextDeviceId;
+    };
+
+    const buildUsernameCandidates = (nickname: string) => {
+        const base = nickname.trim().slice(0, 24);
+        const fallback = `${base}-${Math.floor(Math.random() * 1000)}`;
+        return [base, fallback];
+    };
+
+    const getErrorMessage = async (error: unknown) => {
+        if (error instanceof Response) {
+            try {
+                const payload = await error.json();
+                return payload.message || `Authentication failed (${error.status}).`;
+            } catch {
+                return `Authentication failed (${error.status}).`;
             }
-            const s = await nakamaClient.authenticateDevice(deviceId, true, nickname);
+        }
+
+        if (error instanceof Error) {
+            return error.message;
+        }
+
+        return "Could not connect to the game server.";
+    };
+
+    const login = async (nickname: string) => {
+        const trimmedNickname = nickname.trim();
+        if (!trimmedNickname) {
+            alert("Enter a nickname before continuing.");
+            return;
+        }
+
+        try {
+            const tryAuthenticate = async (forceRefreshDeviceId = false) => {
+                const deviceId = getDeviceId(forceRefreshDeviceId);
+
+                for (const username of buildUsernameCandidates(trimmedNickname)) {
+                    try {
+                        const s = await nakamaClient.authenticateDevice(deviceId, true, username);
+                        localStorage.setItem("deviceId", deviceId);
+                        return s;
+                    } catch (error) {
+                        if (!(error instanceof Response) || error.status !== 409) {
+                            throw error;
+                        }
+                    }
+                }
+
+                throw new Error("Could not allocate a unique username.");
+            };
+
+            let s: Session;
+            try {
+                s = await tryAuthenticate(false);
+            } catch (error) {
+                if (!(error instanceof Response)) {
+                    throw error;
+                }
+
+                s = await tryAuthenticate(true);
+            }
+
             localStorage.setItem("nakamaToken", s.token);
             setSession(s);
             
@@ -62,7 +126,7 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
             setSocket(sock);
         } catch (e) {
             console.error("Login failed or socket timed out:", e);
-            alert("Could not connect to game server. Please ensure Docker is running.");
+            alert(await getErrorMessage(e));
         }
     };
 
@@ -74,7 +138,7 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
     };
 
     return (
-        <NakamaContext.Provider value={{ session, socket, login, logout, isReady }}>
+        <NakamaContext.Provider value={{ client: nakamaClient, session, socket, login, logout, isReady }}>
             {children}
         </NakamaContext.Provider>
     );

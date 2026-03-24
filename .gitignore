@@ -27,3 +27,39 @@ docker-compose.override.yml
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Assignment artifacts
+Lila Backend Assignment A .pdf
+assignment.txt
+
+# Generated project files
+frontend/next-env.d.ts
+backend/compile_errors.txt
+backend/errors.txt
+backend/rollup_errors.txt
+
+# Unused backend template artifacts
+backend/ai.go
+backend/ai.ts
+backend/api/
+backend/daily_rewards.go
+backend/daily_rewards.lua
+backend/daily_rewards.ts
+backend/docker-compose.yml
+backend/Dockerfile
+backend/LICENSE
+backend/README.md
+backend/go.mod
+backend/go.sum
+backend/main.go
+backend/main.lua
+backend/main.ts
+backend/match_handler.go
+backend/match_handler.ts
+backend/match_rpc.go
+backend/match_rpc.ts
+backend/messages.ts
+backend/model/
+backend/session_events.go
+backend/tools.go
+backend/vendor/

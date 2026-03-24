@@ -1,59 +1,110 @@
 # Lila Multiplayer Tic-Tac-Toe
 
-A production-ready, server-authoritative multiplayer Tic-Tac-Toe game built with Nakama and Next.js.
+Server-authoritative multiplayer Tic-Tac-Toe built with Nakama and Next.js.
 
-## Architecture & Design Decisions
+## Implemented Scope
 
-### Backend: Nakama (TypeScript)
-- **Server-Authoritative**: The Tic-Tac-Toe domain logic operates entirely on the server. Clients send `OpCode 10` (moves) and the server validates the turn, handles the board state, and decides wins/draws. Clients cannot cheat or manipulate local state.
-- **Matchmaking**: Built-in Nakama matchmaker pairs users based on a `2-player` minimum requirement and `*` wildcard query. Once paired, an authoritative match is created invoking the Match module (`matchInit`, `matchJoin`, `matchLoop`).
-- **Domain Isolation**: Game rules are isolated in `/backend/src/domain/tic_tac_toe.ts` with no Nakama-specific imports, strictly following clean architecture.
-- **Leaderboard**: Integrated the Nakama Leaderboard engine. Wins automatically increment a player's score globally upon Match termination.
+### Required
+- Server-authoritative match logic in Nakama.
+- Server-side move validation and anti-cheat flow.
+- Automatic matchmaking.
+- Manual room creation, discovery, and joining.
+- Real-time match state updates in the UI.
+- Responsive web frontend optimized for mobile layouts.
 
-### Frontend: Next.js + React
-- **Tech Stack**: Next.js App Router, React, and Vanilla CSS with sleek glassmorphism aesthetics. 
-- **Nakama JS Client**: Connected to Nakama via WebSockets. Match state is stored in React context and broadcast payloads (JSON) are parsed into the UI dynamically in real-time.
+### Optional
+- Concurrent match support with isolated authoritative rooms.
+- Persistent player stats: wins, losses, draws, current streak, best streak, timeout wins/losses.
+- Global ranking leaderboard with player metadata.
+- Timed mode with per-turn countdown and automatic forfeit on timeout.
+- Matchmaking mode selection: `classic` or `timed`.
 
-## Setup and Local Installation
+## Architecture
+
+### Backend
+- Runtime entry: [backend/src/main.ts](/d:/Projects_External/Lila/backend/src/main.ts)
+- Match handler: [backend/src/match_handler.ts](/d:/Projects_External/Lila/backend/src/match_handler.ts)
+- Domain rules: [backend/src/domain/tic_tac_toe.ts](/d:/Projects_External/Lila/backend/src/domain/tic_tac_toe.ts)
+- Persistent stats helpers: [backend/src/player_stats.ts](/d:/Projects_External/Lila/backend/src/player_stats.ts)
+
+Design decisions:
+- Every match runs as an authoritative Nakama match. Clients only submit move intents.
+- Match labels include `game`, `mode`, and `open`, which keeps room discovery mode-aware and isolated.
+- Player performance is persisted in Nakama storage and mirrored into leaderboards for ranking queries.
+- Timed games keep the deadline on the server and broadcast `turnDeadlineAt` to the frontend.
+
+### Frontend
+- Dashboard: [frontend/app/page.tsx](/d:/Projects_External/Lila/frontend/app/page.tsx)
+- Match screen: [frontend/app/game/[matchId]/page.tsx](/d:/Projects_External/Lila/frontend/app/game/[matchId]/page.tsx)
+- Nakama client context: [frontend/lib/NakamaContext.tsx](/d:/Projects_External/Lila/frontend/lib/NakamaContext.tsx)
+
+UI behavior:
+- Players choose `classic` or `timed` before matchmaking or room creation.
+- The dashboard shows ranked players and the current player’s persisted stats.
+- Timed matches render a live countdown derived from the server deadline.
+
+## Local Setup
 
 ### Prerequisites
-- Docker & Docker Compose
-- Node.js & npm
+- Docker
+- Node.js
 
-### 1. Start the Backend
-From the root directory, simply bring up the Docker cluster:
+### Start Nakama
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
-This deploys:
-- PostgreSQL (port 5432)
-- Nakama Server (ports 7349, 7350, 7351)
 
-*Note: The typescript backend module is mapped inside the container dynamically via volume mounts. The `build/index.js` compiled previously is used by Nakama on startup.*
+When backend code changes:
+```bash
+cd backend
+npm run build
+cd ..
+docker compose restart nakama
+```
 
-### 2. Start the Frontend
-Navigate into the `frontend` folder and run the Next.js development server:
+### Start the frontend
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open your browser to `http://localhost:3000`. 
-To test multiplayer, open two incognito/separate browser windows.
+Open `http://localhost:3000`.
 
-## How to Test Multiplayer Functionality
-1. Open up two separate browser windows (e.g. Chrome and Firefox, or normal and Incognito mode) side by side pointing to `http://localhost:3000`.
-2. Enter a nickname in Window 1 and hit Continue.
-3. Click "Play Now" to enter matchmaking.
-4. Enter a different nickname in Window 2 and hit Continue.
-5. Click "Play Now" in Window 2.
-6. The Nakama server will match the two clients together instantly. A 3x3 board will appear for both. 
-7. Proceed to click cells to play Tic-Tac-Toe. Watch how the turns and marks sync seamlessly via authoritative validation!
+## Multiplayer Test Flow
 
-## Deployment Process Documentation (Free Tier)
-To deploy this project for free, utilize the following PaaS solutions:
-1. **Frontend (Vercel)**: Import the `frontend/` directory of the repository straight into Vercel for free Hobby-tier global deployment. Ensure you set the Environment Variables `NEXT_PUBLIC_NAKAMA_HOST`, `NEXT_PUBLIC_NAKAMA_PORT`, and `NEXT_PUBLIC_NAKAMA_USE_SSL=true`.
-2. **Database (Supabase)**: Spin up a free PostgreSQL instance on Supabase and obtain the connection string (e.g., `postgresql://user:pass@db.supabase.co:5432/postgres`).
-3. **Backend (Render / Fly.io)**: Create a Web Service linked to the `/backend` directory's `Dockerfile`. Provide the Postgres connection string from Supabase via the `DB_ADDRESS` variable. Render handles Docker deployments automatically but pauses after 15 mins of inactivity on the free tier.
+1. Open two separate browser sessions.
+2. Log in with different nicknames.
+3. Choose `Classic` or `Timed 30s`.
+4. Use `Play Now` for matchmaker or `Create Room` and join from the second session.
+5. Play moves and observe server-authoritative updates.
 
-*(For the purpose of this assignment, the local Docker environment is recommended to test without spinning down instances.)*
+## Automated Verification
+
+Integration suite:
+```bash
+cd backend
+npm test
+```
+
+The suite verifies:
+- classic matchmaking and authoritative gameplay,
+- timed matchmaking mode selection,
+- room creation, discovery, joining, and concurrent room isolation,
+- timed-mode timeout forfeits,
+- persistent stats and leaderboard metadata.
+
+## Deployment Notes
+
+### Frontend
+- Deploy `frontend` to Vercel or any Next.js-capable host.
+- Set:
+  - `NEXT_PUBLIC_NAKAMA_HOST`
+  - `NEXT_PUBLIC_NAKAMA_PORT`
+  - `NEXT_PUBLIC_NAKAMA_USE_SSL`
+
+### Backend
+- Build the Nakama runtime from `backend`.
+- Mount `backend/build/index.js` and `backend/local.yml` into Nakama.
+- Point Nakama at a PostgreSQL instance.
+
+The root [docker-compose.yml](/d:/Projects_External/Lila/docker-compose.yml) shows the local reference setup.
