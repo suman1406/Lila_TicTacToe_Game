@@ -1,19 +1,13 @@
 import { GameState, Mark, createInitialState, makeMove } from "./domain/tic_tac_toe";
 
-type Context = nkruntime.Context;
-type Logger = nkruntime.Logger;
-type MatchState = nkruntime.MatchState;
-type MatchDispatcher = nkruntime.MatchDispatcher;
-type Presence = nkruntime.Presence;
-
 interface TicTacToeState {
     gameState: GameState;
-    presences: Presence[];
+    presences: nkruntime.Presence[];
     marks: { [userId: string]: Mark };
     emptyTicks: number;
 }
 
-export const matchInit = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, params: {[key: string]: string}): {state: MatchState, tickRate: number, label: string} {
+export const matchInit: nkruntime.MatchInitFunction = function (ctx, logger, nk, params) {
     logger.info('MatchInit called');
 
     const state: TicTacToeState = {
@@ -30,7 +24,7 @@ export const matchInit = function (ctx: Context, logger: Logger, nk: nkruntime.N
     };
 };
 
-export const matchJoinAttempt = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, dispatcher: MatchDispatcher, tick: number, state: MatchState, presence: Presence, metadata: {[key: string]: any }): {state: MatchState, accept: boolean, rejectMessage?: string} | boolean {
+export const matchJoinAttempt: nkruntime.MatchJoinAttemptFunction = function (ctx, logger, nk, dispatcher, tick, state, presence, metadata) {
     const s = state as TicTacToeState;
     
     if (s.presences.length >= 2) {
@@ -40,7 +34,7 @@ export const matchJoinAttempt = function (ctx: Context, logger: Logger, nk: nkru
     return { state: s, accept: true };
 };
 
-export const matchJoin = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, dispatcher: MatchDispatcher, tick: number, state: MatchState, presences: Presence[]): {state: MatchState} | null {
+export const matchJoin: nkruntime.MatchJoinFunction = function (ctx, logger, nk, dispatcher, tick, state, presences) {
     const s = state as TicTacToeState;
     
     for (const presence of presences) {
@@ -55,7 +49,7 @@ export const matchJoin = function (ctx: Context, logger: Logger, nk: nkruntime.N
     return { state: s };
 };
 
-export const matchLeave = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, dispatcher: MatchDispatcher, tick: number, state: MatchState, presences: Presence[]): {state: MatchState} | null {
+export const matchLeave: nkruntime.MatchLeaveFunction = function (ctx, logger, nk, dispatcher, tick, state, presences) {
     const s = state as TicTacToeState;
     
     s.presences = s.presences.filter(p => !presences.some(lp => lp.userId === p.userId));
@@ -66,7 +60,7 @@ export const matchLeave = function (ctx: Context, logger: Logger, nk: nkruntime.
         
         try {
             nk.leaderboardRecordWrite("tictactoe_wins", s.presences[0].userId, s.presences[0].username, 1);
-        } catch(e) { /* leaderboard might not be set up yet */ }
+        } catch(e) { }
     }
 
     if (s.presences.length === 0) {
@@ -76,7 +70,7 @@ export const matchLeave = function (ctx: Context, logger: Logger, nk: nkruntime.
     return { state: s };
 };
 
-export const matchLoop = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, dispatcher: MatchDispatcher, tick: number, state: MatchState, messages: nkruntime.MatchMessage[]): {state: MatchState} | null {
+export const matchLoop: nkruntime.MatchLoopFunction = function (ctx, logger, nk, dispatcher, tick, state, messages) {
     const s = state as TicTacToeState;
 
     if (s.presences.length === 0) {
@@ -100,7 +94,7 @@ export const matchLoop = function (ctx: Context, logger: Logger, nk: nkruntime.N
 
                 if (s.gameState.winner) {
                     dispatcher.broadcastMessage(2, JSON.stringify({ state: s.gameState, marks: s.marks }));
-                    const winnerId = Object.keys(s.marks).find(key => s.marks[key] === s.gameState.winner);
+                    const winnerId = Object.keys(s.marks).find((key: string) => s.marks[key] === s.gameState.winner);
                     if (winnerId) {
                         try {
                             nk.leaderboardRecordWrite("tictactoe_wins", winnerId, "winner", 1);
@@ -118,6 +112,6 @@ export const matchLoop = function (ctx: Context, logger: Logger, nk: nkruntime.N
     return { state: s };
 };
 
-export const matchTerminate = function (ctx: Context, logger: Logger, nk: nkruntime.Nakama, dispatcher: MatchDispatcher, tick: number, state: MatchState, graceSeconds: number): {state: MatchState} | null {
+export const matchTerminate: nkruntime.MatchTerminateFunction = function (ctx, logger, nk, dispatcher, tick, state, graceSeconds) {
     return { state };
 };

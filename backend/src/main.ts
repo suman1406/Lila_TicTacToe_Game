@@ -19,7 +19,7 @@ export function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
 
     // Setup leaderboard
     try {
-        nk.leaderboardCreate("tictactoe_wins", false, "desc", "best", "0 0 * * *", null);
+        nk.leaderboardCreate("tictactoe_wins", false, nkruntime.SortOrder.DESCENDING, nkruntime.Operator.BEST, "0 0 * * *", null);
         logger.info("Leaderboard tictactoe_wins initialized.");
     } catch(e) {
         logger.error("Error creating leaderboard: %s", e);
@@ -32,7 +32,8 @@ export function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
         matchJoin,
         matchLeave,
         matchLoop,
-        matchTerminate
+        matchTerminate,
+        matchSignal: function(ctx, logger, nk, dispatcher, tick, state, data) { return { state, data: "" }; }
     });
 
     initializer.registerMatchmakerMatched(matchmakerMatched);
