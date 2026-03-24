@@ -109,6 +109,18 @@ export default function Home() {
     };
 
     void loadDashboard();
+
+    // Refresh when tab regains focus (e.g. returning from a game)
+    const onFocus = () => void loadDashboard();
+    window.addEventListener("focus", onFocus);
+
+    // Periodic refresh every 15s for room list freshness
+    const interval = window.setInterval(() => void loadDashboard(), 15000);
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(interval);
+    };
   }, [client, session]);
 
   const handleLogin = async (event: React.FormEvent) => {
@@ -168,20 +180,33 @@ export default function Home() {
     router.push(`/game/${matchId}`);
   };
 
+  const computedRank = useMemo(() => {
+    if (playerRank) return `#${playerRank}`;
+    if (!playerStats || playerStats.gamesPlayed === 0) return "New Player";
+
+    // If server returned null but user has games, try to find them in leaderboard
+    if (session && leaderboard.length > 0) {
+      const idx = leaderboard.findIndex((r: any) => r.owner_id === session.user_id);
+      if (idx >= 0) return `#${idx + 1}`;
+    }
+
+    return "Unranked";
+  }, [playerRank, playerStats, leaderboard, session]);
+
   const statsSummary = useMemo(() => {
     if (!playerStats) {
       return [];
     }
 
     return [
-      { label: "Rank", value: playerRank ? `#${playerRank}` : "Unranked" },
+      { label: "Rank", value: computedRank },
       { label: "Wins", value: playerStats.wins },
       { label: "Losses", value: playerStats.losses },
       { label: "Best Streak", value: playerStats.bestWinStreak },
       { label: "Current Streak", value: playerStats.currentWinStreak },
       { label: "Timeout Wins", value: playerStats.timeoutsWon },
     ];
-  }, [playerRank, playerStats]);
+  }, [computedRank, playerStats]);
 
   if (!isReady) {
     return <div className="container"><div className="spinner"></div></div>;

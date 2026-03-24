@@ -194,7 +194,12 @@ export default function Game() {
   }, [isMyTurn, waitingForOpponent]);
 
   if (!gameState) {
-    return <div className="container"><div className="spinner"></div><h2>Joining Match...</h2></div>;
+    return (
+      <div className="container" style={{ flexDirection: "column", textAlign: "center" }}>
+        <div className="spinner" style={{ width: "56px", height: "56px", borderWidth: "5px" }}></div>
+        <h2>Joining Match...</h2>
+      </div>
+    );
   }
 
   const resultMessage = gameState.winner === myMark ? "WINNER!" : gameState.isDraw ? "DRAW" : "YOU LOSE";
@@ -240,16 +245,24 @@ export default function Game() {
       </div>
 
       {(gameState.winner || gameState.isDraw) && (
-        <div className="modal result-modal">
-          <h2 className={`result-title ${gameState.winner === myMark ? "winner" : "loser"}`}>
-            {resultMessage}
-          </h2>
-          <p>{resultSubtext}</p>
-          <button className="btn primary" onClick={() => router.push("/")}>Play Again</button>
-        </div>
+        <>
+          <div className="result-overlay" />
+          <div className="modal result-modal">
+            <h2 className={`result-title ${gameState.winner === myMark ? "winner" : gameState.isDraw ? "" : "loser"}`}>
+              {resultMessage}
+            </h2>
+            <p className="muted-copy">{resultSubtext}</p>
+            <div className="result-actions">
+              <button className="btn primary" onClick={() => router.push("/")}>Play Again</button>
+              <button className="btn secondary-button" onClick={() => router.push("/")}>Back to Lobby</button>
+            </div>
+          </div>
+        </>
       )}
 
-      <button className="btn secondary-button leave-button" onClick={() => router.push("/")}>Leave Room</button>
+      {!(gameState.winner || gameState.isDraw) && (
+        <button className="btn secondary-button leave-button" onClick={() => router.push("/")}>Leave Room</button>
+      )}
     </main>
   );
 }
