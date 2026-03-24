@@ -255,11 +255,21 @@ export default function Home() {
   return (
     <main className="container dashboard-shell">
       {isFindingMatch ? (
-        <div className="modal finding-match">
-          <div className="spinner"></div>
-          <h2>Finding a {selectedMode} match...</h2>
-          <p>Mode selection is part of matchmaking now. Timed games use 30-second turns.</p>
-          <button onClick={cancelMatchmaking} className="btn secondary-button">Cancel</button>
+        <div className="container" style={{ position: "fixed", inset: 0, zIndex: 100, background: "var(--background)" }}>
+          <div className="glass-modal" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <div className="spinner" style={{ width: "64px", height: "64px", borderWidth: "6px" }}></div>
+            <h2 style={{ marginBottom: "0.5rem" }}>Finding Match</h2>
+            <p className="muted-copy" style={{ marginBottom: "2rem" }}>
+              Searching for a {selectedMode} opponent...
+            </p>
+            <div style={{ display: "flex", gap: "1rem", flexDirection: "column" }}>
+              <div className="user-tag" style={{ justifyContent: "center" }}>
+                <Users size={14} />
+                <span>Searching globally</span>
+              </div>
+              <button onClick={cancelMatchmaking} className="btn secondary-button">Cancel Search</button>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="dashboard-content">
