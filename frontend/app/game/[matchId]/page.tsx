@@ -21,7 +21,10 @@ export default function Game() {
 
     const joinMatch = async () => {
         try {
-            await socket.joinMatch(matchId);
+            const token = sessionStorage.getItem('matchToken');
+            const validMatchId = (matchId !== 'undefined' && matchId !== 'match') ? matchId : undefined;
+            // The Nakama JS client `joinMatch` handles undefined strings correctly
+            await socket.joinMatch(validMatchId || "", token || "");
         } catch(e) {
             console.error("Failed to join match", e);
             router.push('/');

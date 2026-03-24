@@ -15,7 +15,9 @@ export default function Home() {
     socket.onmatchmakermatched = (matched) => {
       console.log("Match found!", matched);
       setIsFindingMatch(false);
-      router.push(`/game/${matched.match_id}`);
+      const matchId = matched.match_id || (matched as any).matchId || 'match';
+      if (matched.token) sessionStorage.setItem('matchToken', matched.token);
+      router.push(`/game/${matchId}`);
     };
   }, [socket, router]);
 

@@ -22,16 +22,17 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
     const [isReady, setIsReady] = useState(false);
 
     useEffect(() => {
+        let isMounted = true;
         const init = async () => {
             const token = typeof window !== 'undefined' ? localStorage.getItem("nakamaToken") : null;
             if (token) {
-                const s = Session.restore(token);
+                const s = Session.restore(token, "");
                 if (!s.isexpired(Math.floor(Date.now() / 1000))) {
-                    setSession(s);
+                    if (isMounted) setSession(s);
                     const sock = nakamaClient.createSocket(useSSL, false);
                     try {
                         await sock.connect(s, true);
-                        setSocket(sock);
+                        if (isMounted) setSocket(sock);
                     } catch (e) {
                         console.error("Socket connect failed", e);
                     }
@@ -39,24 +40,30 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
                     localStorage.removeItem("nakamaToken");
                 }
             }
-            setIsReady(true);
+            if (isMounted) setIsReady(true);
         };
         init();
+        return () => { isMounted = false; };
     }, []);
 
     const login = async (nickname: string) => {
-        let deviceId = localStorage.getItem("deviceId");
-        if (!deviceId) {
-            deviceId = crypto.randomUUID();
-            localStorage.setItem("deviceId", deviceId);
+        try {
+            let deviceId = localStorage.getItem("deviceId");
+            if (!deviceId) {
+                deviceId = crypto.randomUUID();
+                localStorage.setItem("deviceId", deviceId);
+            }
+            const s = await nakamaClient.authenticateDevice(deviceId, true, nickname);
+            localStorage.setItem("nakamaToken", s.token);
+            setSession(s);
+            
+            const sock = nakamaClient.createSocket(useSSL, false);
+            await sock.connect(s, true);
+            setSocket(sock);
+        } catch (e) {
+            console.error("Login failed or socket timed out:", e);
+            alert("Could not connect to game server. Please ensure Docker is running.");
         }
-        const s = await nakamaClient.authenticateDevice(deviceId, true, nickname);
-        localStorage.setItem("nakamaToken", s.token);
-        setSession(s);
-        
-        const sock = nakamaClient.createSocket(useSSL, false);
-        await sock.connect(s, true);
-        setSocket(sock);
     };
 
     const logout = () => {
