@@ -22,10 +22,10 @@ Server-authoritative multiplayer Tic-Tac-Toe built with Nakama and Next.js.
 ## Architecture
 
 ### Backend
-- Runtime entry: [backend/src/main.ts](/d:/Projects_External/Lila/backend/src/main.ts)
-- Match handler: [backend/src/match_handler.ts](/d:/Projects_External/Lila/backend/src/match_handler.ts)
-- Domain rules: [backend/src/domain/tic_tac_toe.ts](/d:/Projects_External/Lila/backend/src/domain/tic_tac_toe.ts)
-- Persistent stats helpers: [backend/src/player_stats.ts](/d:/Projects_External/Lila/backend/src/player_stats.ts)
+- Runtime entry: [backend/src/main.ts](backend/src/main.ts)
+- Match handler: [backend/src/match_handler.ts](backend/src/match_handler.ts)
+- Domain rules: [backend/src/domain/tic_tac_toe.ts](backend/src/domain/tic_tac_toe.ts)
+- Persistent stats helpers: [backend/src/player_stats.ts](backend/src/player_stats.ts)
 
 Design decisions:
 - Every match runs as an authoritative Nakama match. Clients only submit move intents.
@@ -34,9 +34,9 @@ Design decisions:
 - Timed games keep the deadline on the server and broadcast `turnDeadlineAt` to the frontend.
 
 ### Frontend
-- Dashboard: [frontend/app/page.tsx](/d:/Projects_External/Lila/frontend/app/page.tsx)
-- Match screen: [frontend/app/game/[matchId]/page.tsx](/d:/Projects_External/Lila/frontend/app/game/[matchId]/page.tsx)
-- Nakama client context: [frontend/lib/NakamaContext.tsx](/d:/Projects_External/Lila/frontend/lib/NakamaContext.tsx)
+- Dashboard: [frontend/app/page.tsx](frontend/app/page.tsx)
+- Match screen: [frontend/app/game/[matchId]/page.tsx](frontend/app/game/%5BmatchId%5D/page.tsx)
+- Nakama client context: [frontend/lib/NakamaContext.tsx](frontend/lib/NakamaContext.tsx)
 
 UI behavior:
 - Players choose `classic` or `timed` before matchmaking or room creation.
@@ -105,9 +105,9 @@ This is suitable for the assignment demo. It is not a durable production setup b
 ### Backend on Render
 
 Files added for deployment:
-- [render.yaml](/d:/Projects_External/Lila/render.yaml)
-- [backend/Dockerfile](/d:/Projects_External/Lila/backend/Dockerfile)
-- [backend/entrypoint.sh](/d:/Projects_External/Lila/backend/entrypoint.sh)
+- [render.yaml](render.yaml)
+- [backend/Dockerfile](backend/Dockerfile)
+- [backend/entrypoint.sh](backend/entrypoint.sh)
 
 What the backend deployment does:
 - builds the TypeScript Nakama runtime inside Docker,
@@ -131,7 +131,7 @@ Deploy steps:
 
 Deploy `frontend` as a separate Vercel project with the root directory set to `frontend`.
 
-Use [frontend/.env.example](/d:/Projects_External/Lila/frontend/.env.example) as the template, then set:
+Use [frontend/.env.example](frontend/.env.example) as the template, then set:
 - `NEXT_PUBLIC_NAKAMA_HOST`: your Render service hostname, without `https://`
 - `NEXT_PUBLIC_NAKAMA_PORT`: `443`
 - `NEXT_PUBLIC_NAKAMA_USE_SSL`: `true`
@@ -149,4 +149,4 @@ NEXT_PUBLIC_NAKAMA_SERVER_KEY=<copy-from-render>
 
 - The frontend now reads `NEXT_PUBLIC_NAKAMA_SERVER_KEY`, so production auth no longer depends on the local default.
 - Render only exposes one public HTTP port on the free web service. Nakama HTTP and WebSocket traffic both run through that port.
-- The root [docker-compose.yml](/d:/Projects_External/Lila/docker-compose.yml) remains the local reference setup.
+- The root [docker-compose.yml](docker-compose.yml) remains the local reference setup.

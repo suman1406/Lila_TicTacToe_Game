@@ -397,7 +397,7 @@ async function main(): Promise<void> {
     assert.ok(aliceRanking, "Alice ranking record should exist");
     assert.ok(aliceWins, "Alice wins record should exist");
     assert.equal(aliceRanking?.score, 2, "ranking leaderboard should reflect persisted wins");
-    assert.equal(aliceRanking?.subscore, 2, "ranking leaderboard tiebreaker should reflect best streak");
+    assert.equal(aliceRanking?.subscore, 2, "ranking leaderboard subscore should reflect gamesPlayed");
     assert.equal(aliceRanking?.metadata?.timeoutsWon, 1, "ranking metadata should expose timeout stats");
     assert.equal(aliceWins?.score, 2, "wins leaderboard should expose total wins");
     console.log("PASS persistent stats and leaderboard metadata");
