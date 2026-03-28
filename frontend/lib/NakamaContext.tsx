@@ -26,6 +26,16 @@ export function NakamaProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         let isMounted = true;
         const init = async () => {
+            // Asynchronous wake-up ping to spin up Render free-tier backend from sleep
+            try {
+                const protocol = process.env.NEXT_PUBLIC_NAKAMA_USE_SSL === 'true' ? 'https://' : 'http://';
+                const host = process.env.NEXT_PUBLIC_NAKAMA_HOST || "127.0.0.1";
+                const port = process.env.NEXT_PUBLIC_NAKAMA_PORT ? `:${process.env.NEXT_PUBLIC_NAKAMA_PORT}` : '';
+                fetch(`${protocol}${host}${port}/`).catch(() => {});
+            } catch (e) {
+                // Ignore ping errors
+            }
+
             const token = typeof window !== 'undefined' ? localStorage.getItem("nakamaToken") : null;
             if (token) {
                 const s = Session.restore(token, "");
