@@ -2,6 +2,10 @@
 
 Server-authoritative multiplayer Tic-Tac-Toe built with Nakama and Next.js.
 
+## Live Deployment
+- **Frontend (Play Here):** [https://lila-tictactoegame.vercel.app/](https://lila-tictactoegame.vercel.app/)
+- **Backend API:** [https://lila-nakama-d6b7.onrender.com/](https://lila-nakama-d6b7.onrender.com/)
+
 ## Implemented Scope
 
 ### Required
